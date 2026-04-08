@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    :root { --bg: #111111; --text: #F7F8F8; --text-muted: #A7ABB2; --accent: #5E6AD2; }
+    body { width: 280px; margin: 0; padding: 24px; font-family: -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    
+    .header { display: flex; align-items: center; gap: 10px; font-weight: 500; color: var(--text-muted); margin-bottom: 20px;}
+    .header img { width: 18px; height: 18px; border-radius: 4px; } /* Logo styling */
+
+    /* View states */
+    #defaultView { display: flex; flex-direction: column; gap: 16px; }
+    #progressView { display: none; flex-direction: column; gap: 16px; align-items: center; padding: 10px 0; }
+
+    button { width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.1s; }
+    button:hover { background: #727FE0; }
+
+    /* Dot Animation Styles */
+    .progress-text { font-size: 13px; font-weight: 500; color: var(--text); }
+    .dots-container { display: flex; gap: 6px; justify-content: center; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #25272B; transition: background 0.2s ease, box-shadow 0.2s ease; }
+    .dot.active { background: var(--accent); box-shadow: 0 0 8px rgba(94, 106, 210, 0.6); }
+  </style>
+</head>
+<body>
+  <div class="header">
+      <img src="icon.png" alt="Logo">
+      <span>Graphite Capture</span>
+  </div>
+
+  <div id="defaultView">
+    <button id="captureBtn">Capture Full Page</button>
+  </div>
+
+  <div id="progressView">
+    <div class="progress-text">Screen capture in progress...</div>
+    <div class="dots-container" id="dotsContainer">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

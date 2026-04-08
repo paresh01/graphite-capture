@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Graphite Capture | Editor</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg-global: #101114; 
+      --bg-container: #17181C; 
+      --text-primary: #F7F8F8;
+      --text-secondary: #A7ABB2;
+      --accent: #5E6AD2;
+      --border: #25272B;
+      --font-stack: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    }
+
+    body {
+      margin: 0; padding: 0; display: flex; flex-direction: column; height: 100vh;
+      font-family: var(--font-stack); background-color: var(--bg-global);
+      color: var(--text-primary); -webkit-font-smoothing: antialiased;
+    }
+
+    .toolbar {
+      height: 56px; background-color: var(--bg-container); color: var(--text-primary);
+      display: flex; justify-content: space-between; align-items: center; padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+
+    .brand { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 10px;}
+    .brand img { width: 20px; height: 20px; border-radius: 4px; } /* Branding logo */
+    
+    .tools-center { display: flex; gap: 4px; align-items: center; }
+
+    .tool-btn {
+      background: transparent; border: none; color: var(--text-secondary);
+      padding: 8px; border-radius: 4px; cursor: pointer;
+      font-size: 1.1rem; transition: all 0.1s ease-in-out;
+    }
+    .tool-btn:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+    .tool-btn.active { color: var(--accent); background: rgba(94, 106, 210, 0.1); }
+    
+    .formatting-group {
+      display: flex; align-items: center; gap: 10px; margin-left: 10px;
+      padding-left: 15px; border-left: 1px solid var(--border);
+    }
+    
+    input[type=color] {
+      -webkit-appearance: none; border: none; width: 28px; height: 28px; padding: 0;
+      border-radius: 50%; overflow: hidden; cursor: pointer; border: 1px solid var(--border);
+    }
+    input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type=color]::-webkit-color-swatch { border: none; }
+    input[type=range] { width: 60px; accent-color: var(--accent); }
+
+    .export-group { display: flex; gap: 6px; }
+    
+    .btn-export {
+      padding: 7px 12px; border-radius: 4px; border: 1px solid var(--border);
+      background: var(--bg-container); color: var(--text-secondary); cursor: pointer;
+      font-weight: 500; display: flex; align-items: center; gap: 6px; font-size: 13px;
+      letter-spacing: -0.01em; transition: all 0.1s ease-in-out;
+    }
+    .btn-export:hover { border-color: #373A41; color: var(--text-primary); }
+    
+    .btn-primary { background: var(--accent); color: white; border: none; }
+    .btn-primary:hover { background: #727FE0; }
+
+    .editor-container {
+      flex-grow: 1; overflow: auto; display: flex; justify-content: center;
+      align-items: flex-start; padding: 32px;
+      background-image: radial-gradient(rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.4); 
+      border-radius: 6px; overflow: hidden;
+      background: white; 
+      visibility: hidden; 
+    }
+
+    #graphitePlaceholder {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        background: var(--bg-container);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 12px; color: var(--text-secondary); font-size: 14px;
+        z-index: 5; 
+        transition: opacity 0.3s ease-in-out;
+    }
+    #graphitePlaceholder i { font-size: 24px; animation: graphitePulse 1.5s infinite; }
+    @keyframes graphitePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div class="brand">
+      <img src="icon.png" alt="Logo">
+      Graphite Capture
+    </div>
+
+    <div class="tools-center">
+      <button class="tool-btn active" id="selectBtn" title="Select/Move [S]"><i class="fas fa-mouse-pointer"></i></button>
+      <button class="tool-btn" id="drawBtn" title="Free Draw [P]"><i class="fas fa-pencil-alt"></i></button>
+      <button class="tool-btn" id="rectBtn" title="Rectangle [R]"><i class="far fa-square"></i></button>
+      <button class="tool-btn" id="arrowBtn" title="Arrow [A]"><i class="fas fa-long-arrow-alt-right"></i></button>
+      <button class="tool-btn" id="textBtn" title="Text [T]"><i class="fas fa-font"></i></button>
+      
+      <div style="width: 1px; height: 18px; background: var(--border); margin: 0 4px;"></div>
+
+      <button class="tool-btn" id="eraserBtn" title="Eraser [E] - Click object to remove"><i class="fas fa-eraser"></i></button>
+      <button class="tool-btn" id="undoBtn" title="Undo [Cmd+Z]"><i class="fas fa-undo"></i></button>
+
+      <div class="formatting-group">
+        <input type="color" id="colorPicker" value="#ff0000" title="Change Color">
+        <input type="range" id="widthSlider" min="1" max="20" value="5" title="Stroke Width">
+      </div>
+    </div>
+
+    <div class="export-group">
+      <button class="btn-export" id="dlJpeg">JPEG</button>
+      <button class="btn-export btn-primary" id="dlPng">PNG</button>
+    </div>
+  </div>
+
+
+  <div class="editor-container">
+    <div class="canvas-wrapper" id="canvasWrapper">
+        <div id="graphitePlaceholder">
+            <i class="fas fa-layer-group"></i>
+            <span>Stitching Layered High Fidelity...</span>
+        </div>
+        <canvas id="editorCanvas"></canvas>
+    </div>
+  </div>
+
+  <script src="fabric.min.js"></script>
+  <script src="result.js"></script>
+</body>
+</html>
